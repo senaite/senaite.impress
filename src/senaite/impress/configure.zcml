@@ -95,6 +95,15 @@
       layer="senaite.impress.interfaces.ISenaiteImpressLayer"
       />
 
+  <!-- Image of an attachment, scaled and upright, as embedded in reports -->
+  <browser:page
+      for="bika.lims.content.attachment.Attachment"
+      name="report_image"
+      class=".reportimage.ReportImageView"
+      permission="zope2.View"
+      layer="senaite.impress.interfaces.ISenaiteImpressLayer"
+      />
+
   <!-- Generic Model -->
   <adapter
       for="*"
@@ -152,6 +161,12 @@
   <utility
       name="senaite.impress.vocabularies.AccreditationLogo"
       component="senaite.impress.vocabularies.AccreditationLogoVocabularyFactory"
+      />
+
+  <!-- Attachment Images Vocabulary -->
+  <utility
+      name="senaite.impress.vocabularies.AttachmentImages"
+      component="senaite.impress.vocabularies.AttachmentImagesVocabularyFactory"
       />
 
   <!-- PDF Report Storage Adapter -->
