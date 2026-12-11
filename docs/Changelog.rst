@@ -1,6 +1,7 @@
 2.7.0 (unreleased)
 ------------------
 
+- #180 Download the PDF of the download action instead of opening a popup
 - #178 Store multi-reports once in the primary sample
 - #171 Notify a handler adapter after the reports have been stored
 - #176 Show the decision rule for statements of conformity on the report

@@ -30,6 +30,25 @@ from Products.Five.browser import BrowserView
 from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
 from senaite.impress import senaiteMessageFactory as _
 
+# File name of a downloaded PDF without samples
+DEFAULT_PDF_FILENAME = "report.pdf"
+
+# Number of sample IDs named in the file name of a downloaded PDF
+MAX_IDS_IN_FILENAME = 3
+
+
+def get_pdf_filename(ids):
+    """Returns the file name of a downloaded PDF for the given sample IDs
+
+    E.g. `W-0001.pdf`, `W-0001_W-0002.pdf` or `W-0001_+4.pdf` for a report
+    of five samples.
+    """
+    if not ids:
+        return DEFAULT_PDF_FILENAME
+    if len(ids) > MAX_IDS_IN_FILENAME:
+        ids = [ids[0], "+{}".format(len(ids) - 1)]
+    return "{}.pdf".format("_".join(ids))
+
 
 class CustomAction(BrowserView):
     """Base class for custom actions
@@ -60,11 +79,17 @@ class DownloadPDF(CustomAction):
         data = "".join([x for x in pdf.xreadlines()])
         return self.download(data)
 
+    def get_sample_ids(self):
+        """Returns the IDs of the samples in the report
+        """
+        objs = map(api.get_object_by_uid, self.uids)
+        return map(api.get_id, filter(None, objs))
+
     def download(self, data, mime_type="application/pdf"):
-        # NOTE: The filename does not matter, because we are downloading
-        #       the PDF in the Ajax handler with createObjectURL
+        # The Ajax handler saves the PDF under this name
+        filename = get_pdf_filename(self.get_sample_ids())
         self.request.response.setHeader(
-            "Content-Disposition", "attachment; filename=report.pdf")
+            "Content-Disposition", "attachment; filename={}".format(filename))
         self.request.response.setHeader("Content-Type", mime_type)
         self.request.response.setHeader("Content-Length", len(data))
         self.request.response.setHeader("Cache-Control", "no-store")

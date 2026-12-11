@@ -351,6 +351,7 @@ class PublishController extends React.Component
   handleActionResponse: (response) ->
     if not response.ok
       return @handleActionError response.statusText
+    filename = @getResponseFilename response
     response.blob().then (blob) =>
       # NOTE: type is different per browser, e.g.:
       #       -> FireFox: "text/html; charset=utf-8"
@@ -358,7 +359,7 @@ class PublishController extends React.Component
       type = blob.type
       # handle PDF responses
       if type.startsWith("application/pdf")
-        return @handleActionBlobResponse blob
+        return @handleActionBlobResponse blob, filename
       # handle all other types as text
       return blob.text().then (text) =>
         if type.startsWith("application/json")
@@ -369,11 +370,30 @@ class PublishController extends React.Component
 
 
   ###
-    * Open blob in new window
+    * Return the file name of the Content-Disposition header of the response
   ###
-  handleActionBlobResponse: (blob) ->
-    url= window.URL.createObjectURL(blob)
-    window.open(url, "_blank")
+  getResponseFilename: (response) ->
+    disposition = response.headers.get("Content-Disposition") or ""
+    match = disposition.match /filename="?([^";]+)"?/
+    return if match then match[1] else "report.pdf"
+
+
+  ###
+    * Download the blob as file
+    *
+    * NOTE: A window opened with `window.open` after the asynchronous
+    *       requests is blocked as popup by the browser, because it is no
+    *       longer part of the click. A download is not.
+  ###
+  handleActionBlobResponse: (blob, filename) ->
+    url = window.URL.createObjectURL(blob)
+    link = document.createElement("a")
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.setTimeout (-> window.URL.revokeObjectURL(url)), 1000
 
 
   ###
