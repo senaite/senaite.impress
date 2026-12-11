@@ -126,3 +126,16 @@ class AccreditationLogoVocabulary(object):
 
 
 AccreditationLogoVocabularyFactory = AccreditationLogoVocabulary()  # noqa
+
+
+@implementer(IVocabularyFactory)
+class AttachmentImagesVocabulary(object):
+    def __call__(self, context):
+        items = [
+            SimpleTerm("scaled", "scaled", _(u"Scaled and upright")),
+            SimpleTerm("original", "original", _(u"Original files")),
+        ]
+        return SimpleVocabulary(items)
+
+
+AttachmentImagesVocabularyFactory = AttachmentImagesVocabulary()  # noqa

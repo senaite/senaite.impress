@@ -213,6 +213,20 @@ class IImpressControlPanel(model.Schema):
         required=True,
     )
 
+    attachment_images = schema.Choice(
+        title=_(u"Attachment Images"),
+        description=_(
+            u"How the images of the attachments are embedded in the "
+            u"report: scaled to at most 2000 pixels on the long side and "
+            u"turned upright by their EXIF orientation, or as the "
+            u"original files. Scaled images make much smaller PDFs. The "
+            u"choice can be changed for a single publication in the "
+            u"report options."),
+        vocabulary="senaite.impress.vocabularies.AttachmentImages",
+        default="scaled",
+        required=True,
+    )
+
     decision_rule = schema.Text(
         title=_(u"Decision Rule"),
         description=_(
@@ -290,6 +304,7 @@ class IImpressControlPanel(model.Schema):
             "report_logo",
             "sample_code",
             "release_mode",
+            "attachment_images",
             "decision_rule",
             "paperformats",
             "template_format_mapping",

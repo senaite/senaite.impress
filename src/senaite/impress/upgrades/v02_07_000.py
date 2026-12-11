@@ -97,3 +97,14 @@ def remove_store_individually_registry(portal_setup):
     if STORE_INDIVIDUALLY_RECORD in registry.records:
         del registry.records[STORE_INDIVIDUALLY_RECORD]
     logger.info("Remove the multi-report storage setting [DONE]")
+
+
+def add_attachment_images_registry(portal_setup):
+    """Register the setting how images of attachments are embedded
+
+    Existing sites get the default: scaled and upright images.
+    """
+    logger.info("Add the attachment images setting ...")
+    portal_setup.runImportStepFromProfile(
+        PROFILE_ID, "plone.app.registry")
+    logger.info("Add the attachment images setting [DONE]")
