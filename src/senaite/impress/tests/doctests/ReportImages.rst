@@ -199,10 +199,9 @@ to the original file, as for other files, instead of failing:
 The report fetches its images with the URL fetcher of the publisher, through
 a subrequest that does not follow redirects by itself. The fetcher follows
 the redirect, so the report gets the original file of the damaged image
-instead of the body of the redirect:
-
-The subrequest is authenticated like the request of the report, so the test
-request carries the credentials of the test user:
+instead of the body of the redirect. The subrequest is authenticated like the
+request of the report, so the test request carries the credentials of the
+test user:
 
     >>> import base64
     >>> from plone.app.testing import TEST_USER_NAME
