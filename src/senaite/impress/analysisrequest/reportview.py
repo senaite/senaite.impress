@@ -93,8 +93,10 @@ def format_address(address):
     # AT address fields might return a list of records
     if isinstance(address, (list, tuple)):
         address = address[0]
-    zip_city = u" ".join(filter(None, [
-        address.get("zip"), address.get("city")]))
+    # The values are UTF-8 encoded strings, which must be decoded before
+    # they are joined to unicode, e.g. for a city like "Zürich"
+    zip_city = u" ".join(filter(None, map(api.safe_unicode, [
+        address.get("zip"), address.get("city")])))
     lines = [address.get("address"), zip_city, address.get("country")]
     return filter(None, map(api.safe_unicode, lines))
 
