@@ -195,3 +195,32 @@ to the original file, as for other files, instead of failing:
     >>> damaged = new_attachment(data[:len(data) // 2], "damaged.jpg", "image/jpeg")
     >>> get_scaled_image(damaged) is None
     True
+
+The report fetches its images with the URL fetcher of the publisher, through
+a subrequest that does not follow redirects by itself. The fetcher follows
+the redirect, so the report gets the original file of the damaged image
+instead of the body of the redirect:
+
+The subrequest is authenticated like the request of the report, so the test
+request carries the credentials of the test user:
+
+    >>> import base64
+    >>> from plone.app.testing import TEST_USER_NAME
+    >>> from plone.app.testing import TEST_USER_PASSWORD
+    >>> credentials = "{}:{}".format(TEST_USER_NAME, TEST_USER_PASSWORD)
+    >>> auth = "Basic {}".format(base64.b64encode(credentials))
+    >>> self.request.environ["HTTP_AUTHORIZATION"] = auth
+    >>> self.request._auth = auth
+
+    >>> from senaite.impress.publisher import Publisher
+    >>> publisher = Publisher()
+    >>> image_url = view.get_attachment_image_url(damaged, {})
+    >>> image_url.endswith("/@@report_image")
+    True
+    >>> result = publisher.url_fetcher(image_url)
+    >>> result["mime_type"]
+    'image/jpeg'
+    >>> result["string"] == data[:len(data) // 2]
+    True
+    >>> result["redirected_url"] == api.get_url(damaged) + "/AttachmentFile"
+    True
