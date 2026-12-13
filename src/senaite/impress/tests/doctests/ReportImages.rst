@@ -136,23 +136,34 @@ An image larger than the whole cache is not kept:
 Scaled or original images in the report
 ........................................
 
-The portal stands in for an attachment, only its URL is used:
-
+    >>> from plone.app.testing import setRoles
+    >>> from plone.app.testing import TEST_USER_ID
+    >>> from senaite.impress.reportimage import get_scaled_image
     >>> portal = self.portal
+    >>> setRoles(portal, TEST_USER_ID, ["LabManager"])
+    >>> client = api.create(portal.clients, "Client", Name="Happy Hills", ClientID="HH")
+
+    >>> def new_attachment(data, filename, mimetype):
+    ...     attachment = api.create(client, "Attachment")
+    ...     field = attachment.getField("AttachmentFile")
+    ...     field.set(attachment, data, filename=filename, mimetype=mimetype)
+    ...     return attachment
+
     >>> view = MultiReportView([], self.request)
-    >>> url = api.get_url(portal)
+    >>> attachment = new_attachment(photo(800, 600), "photo.jpg", "image/jpeg")
+    >>> url = api.get_url(attachment)
 
 The images are scaled by default:
 
     >>> api.get_registry_record("senaite.impress.attachment_images")
     'scaled'
-    >>> view.get_attachment_image_url(portal, {}) == url + "/@@report_image"
+    >>> view.get_attachment_image_url(attachment, {}) == url + "/@@report_image"
     True
 
 The report options choose the original files for a single publication:
 
     >>> options = {"report_options": {"attachment_images": "original"}}
-    >>> view.get_attachment_image_url(portal, options) == \
+    >>> view.get_attachment_image_url(attachment, options) == \
     ...     url + "/AttachmentFile"
     True
 
@@ -160,7 +171,27 @@ The control panel chooses them for all publications:
 
     >>> registry = getUtility(IRegistry)
     >>> registry["senaite.impress.attachment_images"] = "original"
-    >>> view.get_attachment_image_url(portal, {}) == url + "/AttachmentFile"
+    >>> view.get_attachment_image_url(attachment, {}) == url + "/AttachmentFile"
     True
 
     >>> registry["senaite.impress.attachment_images"] = "scaled"
+
+Files that PIL cannot open, like an SVG, are embedded as they are, whatever
+the option says:
+
+    >>> svg = new_attachment(
+    ...     b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+    ...     "drawing.svg", "image/svg+xml")
+    >>> view.get_attachment_image_url(svg, {}) == \
+    ...     api.get_url(svg) + "/AttachmentFile"
+    True
+
+A truncated or damaged image is not scaled. `@@report_image` then redirects
+to the original file, as for other files, instead of failing:
+
+    >>> output = BytesIO()
+    >>> Image.effect_noise((800, 600), 64).convert("RGB").save(output, "JPEG")
+    >>> data = output.getvalue()
+    >>> damaged = new_attachment(data[:len(data) // 2], "damaged.jpg", "image/jpeg")
+    >>> get_scaled_image(damaged) is None
+    True

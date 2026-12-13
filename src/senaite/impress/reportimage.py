@@ -67,7 +67,14 @@ def get_scaled_image(attachment):
     if scaled is not None:
         return scaled
     data, filename = get_file_data(attachment)
-    scaled = scale_image(data)
+    try:
+        scaled = scale_image(data)
+    except (IOError, SyntaxError, ValueError) as exc:
+        # a truncated or damaged image, the renderer may still show part
+        # of the original file
+        logger.warning("Report image: {} cannot be scaled: {}".format(
+            filename, exc))
+        return None
     if scaled is None:
         logger.info("Report image: {} is not scaled".format(filename))
         return None

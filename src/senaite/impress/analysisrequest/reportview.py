@@ -41,6 +41,7 @@ from senaite.core.catalog.utils import sortable_sortkey_title
 from senaite.impress import senaiteMessageFactory as _
 from senaite.impress import logger
 from senaite.impress.decorators import returns_super_model
+from senaite.impress.images import RASTER_TYPES
 from senaite.impress.reportview import ReportView as Base
 from zope.component import getUtility
 from zope.schema.interfaces import IVocabularyFactory
@@ -585,9 +586,10 @@ class ReportView(Base):
     def get_attachment_image_url(self, attachment, options):
         """Returns the URL of the image of the attachment for the report
 
-        With the report option `attachment_images` set to "scaled", the
-        image is scaled and turned upright, see `senaite.impress.images`.
-        Otherwise the original file is embedded.
+        With the report option `attachment_images` set to "scaled", an
+        image of one of the `RASTER_TYPES` is scaled and turned upright, see
+        `senaite.impress.images`. Otherwise the original file is embedded,
+        as for an SVG, which cannot be scaled.
 
         :param attachment: the attachment object
         :param options: template options with the `report_options` mapping
@@ -595,7 +597,8 @@ class ReportView(Base):
         """
         url = api.get_url(attachment)
         mode = self.get_report_option(options, "attachment_images")
-        if mode == "original":
+        content_type = attachment.getAttachmentFile().getContentType()
+        if mode == "original" or content_type not in RASTER_TYPES:
             return "{}/AttachmentFile".format(url)
         return "{}/@@report_image".format(url)
 

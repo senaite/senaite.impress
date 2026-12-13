@@ -41,6 +41,17 @@ from PIL import Image
 # of method documents stays readable.
 MAX_SIZE = 2000
 
+# Image types that are scaled and re-encoded for the report. Other files,
+# e.g. SVG, which PIL cannot open, are embedded as they are
+RASTER_TYPES = (
+    "image/bmp",
+    "image/gif",
+    "image/jpeg",
+    "image/png",
+    "image/tiff",
+    "image/webp",
+)
+
 # JPEG quality of the scaled images
 JPEG_QUALITY = 85
 
