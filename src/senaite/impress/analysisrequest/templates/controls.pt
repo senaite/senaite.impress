@@ -102,6 +102,26 @@
           Automatic shows the accreditation logo and statement only for final reports with accredited analyses
         </small>
       </div>
+      <!-- Attachment images -->
+      <div class="mb-3"
+           tal:define="attachment_images python:view.get_report_option(options, 'attachment_images')">
+        <div class="input-group">
+          <div class="input-group-prepend">
+            <label class="input-group-text" for="attachment_images" i18n:translate="">
+              Attachment Images
+            </label>
+          </div>
+          <select class="custom-select" name="attachment_images" id="attachment_images">
+            <option tal:repeat="choice python:view.get_choices('senaite.impress.vocabularies.AttachmentImages')"
+                    tal:attributes="value choice/value;
+                                    selected python:choice['value'] == attachment_images or None"
+                    tal:content="choice/title">Scaled and upright</option>
+          </select>
+        </div>
+        <small class="form-text text-muted" i18n:translate="">
+          Scaled images make much smaller PDFs and show photos upright
+        </small>
+      </div>
       <!-- Attachments per row -->
       <div class="mb-3">
         <div class="input-group">

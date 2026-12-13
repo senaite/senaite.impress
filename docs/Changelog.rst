@@ -1,6 +1,7 @@
 2.7.0 (unreleased)
 ------------------
 
+- #181 Embed the images of the attachments scaled and upright
 - #179 Fix the report for addresses with characters outside of ASCII
 - #178 Store multi-reports once in the primary sample
 - #171 Notify a handler adapter after the reports have been stored

@@ -4,6 +4,15 @@
     xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
     i18n_domain="senaite.impress">
 
+  <!-- Register the setting how images of attachments are embedded -->
+  <genericsetup:upgradeStep
+      title="Add the attachment images setting"
+      description="Embed images of attachments scaled and upright by default"
+      source="2705"
+      destination="2706"
+      handler="senaite.impress.upgrades.v02_07_000.add_attachment_images_registry"
+      profile="senaite.impress:default" />
+
   <!-- Remove the setting to store multi-reports individually -->
   <genericsetup:upgradeStep
       title="Remove the multi-report storage setting"

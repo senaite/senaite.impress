@@ -41,6 +41,7 @@ from senaite.core.catalog.utils import sortable_sortkey_title
 from senaite.impress import senaiteMessageFactory as _
 from senaite.impress import logger
 from senaite.impress.decorators import returns_super_model
+from senaite.impress.images import RASTER_TYPES
 from senaite.impress.reportview import ReportView as Base
 from zope.component import getUtility
 from zope.schema.interfaces import IVocabularyFactory
@@ -68,6 +69,7 @@ REPORT_OPTION_DEFAULTS = {
     "sample_code": "barcode",
     "release_mode": "signatures",
     "accreditation_logo": "auto",
+    "attachment_images": "scaled",
 }
 
 # Symbols used in the results table and explained in the legend
@@ -580,6 +582,25 @@ class ReportView(Base):
         default = REPORT_OPTION_DEFAULTS.get(name)
         record = "senaite.impress.{}".format(name)
         return api.get_registry_record(record, default=default) or default
+
+    def get_attachment_image_url(self, attachment, options):
+        """Returns the URL of the image of the attachment for the report
+
+        With the report option `attachment_images` set to "scaled", an
+        image of one of the `RASTER_TYPES` is scaled and turned upright, see
+        `senaite.impress.images`. Otherwise the original file is embedded,
+        as for an SVG, which cannot be scaled.
+
+        :param attachment: the attachment object
+        :param options: template options with the `report_options` mapping
+        :returns: URL of the image
+        """
+        url = api.get_url(attachment)
+        mode = self.get_report_option(options, "attachment_images")
+        content_type = attachment.getAttachmentFile().getContentType()
+        if mode == "original" or content_type not in RASTER_TYPES:
+            return "{}/AttachmentFile".format(url)
+        return "{}/@@report_image".format(url)
 
     def get_choices(self, vocabulary_name):
         """Returns the terms of the named vocabulary as value/title dicts

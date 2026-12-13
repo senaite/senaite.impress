@@ -23,7 +23,7 @@
                 tal:repeat="attachment chunk">
               <figure class="figure">
                 <img class="figure-img img-fluid"
-                     tal:attributes="src string:${attachment/absolute_url}/AttachmentFile;"/>
+                     tal:attributes="src python:view.get_attachment_image_url(attachment, options);"/>
                 <figcaption class="figure-caption pt-2">
                   <div class="att_for">
                     <span i18n:translate="">Attachment for</span>
