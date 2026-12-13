@@ -1,6 +1,7 @@
 2.7.0 (unreleased)
 ------------------
 
+- #182 Follow the redirects of local resources when rendering the report
 - #181 Embed the images of the attachments scaled and upright
 - #179 Fix the report for addresses with characters outside of ASCII
 - #178 Store multi-reports once in the primary sample

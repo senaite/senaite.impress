@@ -26,6 +26,7 @@ from string import Template
 
 import bs4
 from plone.subrequest import subrequest
+from six.moves.urllib.parse import urljoin
 from bika.lims import api
 from senaite.impress import logger
 from senaite.impress.decorators import synchronized
@@ -36,6 +37,12 @@ from weasyprint import HTML
 from weasyprint import default_url_fetcher
 from weasyprint.compat import base64_encode
 from zope.interface import implements
+
+# HTTP status codes of the redirects followed for local URLs
+REDIRECT_STATUSES = (301, 302, 303, 307, 308)
+
+# Maximum number of redirects followed for a single URL
+MAX_REDIRECTS = 5
 
 IMG_TAG_TEMPLATE = Template("""<!-- PNG Report Page -->
 <div class="report">
@@ -157,6 +164,18 @@ class Publisher(object):
         N.B. Multiple calls to this method might exhaust the available threads
              of the server, which causes a hanging instance.
         """
+        return self.fetch_url(url)
+
+    def fetch_url(self, url, redirects=MAX_REDIRECTS):
+        """Fetch the URL for WeasyPrint and follow the redirects of local URLs
+
+        A subrequest does not follow redirects, so the body of a redirect
+        would be handed to WeasyPrint instead of the resource, e.g. when
+        `@@report_image` falls back to the original file of an attachment.
+
+        N.B. Not synchronized itself: a redirect is followed within the
+             semaphore slot of `url_fetcher`, which is not reentrant.
+        """
         if url.startswith("data"):
             logger.info("Data URL, delegate to default URL fetcher...")
             return default_url_fetcher(url)
@@ -183,6 +202,14 @@ class Publisher(object):
 
         # Fetch the local resource through an authenticated Zope subrequest.
         response = subrequest(path)
+
+        if response.getStatus() in REDIRECT_STATUSES:
+            location = urljoin(url, response.getHeader("Location") or "")
+            if redirects <= 0:
+                # WeasyPrint leaves the resource out and logs this message
+                raise ValueError("Too many redirects for '{}'".format(url))
+            logger.info("Redirected to '{}'".format(location))
+            return self.fetch_url(location, redirects=redirects - 1)
 
         string = response.getBody()
         filename = url.rstrip("/").split("/")[-1]
