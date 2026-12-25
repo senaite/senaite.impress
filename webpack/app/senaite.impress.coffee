@@ -336,8 +336,12 @@ class PublishController extends React.Component
       formdata.append("template", @state.template)
       formdata.append("uids", @state.items.join(","))
 
+      # Send the CSRF token: without it, plone.protect discards whatever the
+      # action writes, unless the form of its modal carries the authenticator
       fetch url,
         method: "POST",
+        headers:
+          "X-CSRF-TOKEN": @api.get_csrf_token()
         body: formdata
       .then (response) =>
         @handleActionResponse response
